@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Something Just Like This — Listening Worksheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f5f2eb; --surface:#fffef9; --accent:#2d4a3e; --accent2:#c8713a;
+    --text:#1a1a1a; --muted:#6b6560; --border:#d8d3c8;
+    --ok:#2d6a4f; --ng:#b5323a; --tag:#e8e2d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Outfit','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);}
+
+  /* HEADER */
+  .hdr{background:var(--accent);color:#fff;padding:2.2rem 3rem 1.8rem;position:relative;overflow:hidden;}
+  .hdr::before{content:'';position:absolute;right:-50px;top:-50px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);}
+  .hdr::after{content:'';position:absolute;right:60px;bottom:-40px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.04);}
+  .hdr-label{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:8px;}
+  .hdr-title{font-size:24px;font-weight:600;margin-bottom:5px;}
+  .hdr-sub{font-size:13px;color:rgba(255,255,255,.6);font-weight:300;}
+
+  .wrap{max-width:760px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+
+  .instruction{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent2);border-radius:0 12px 12px 0;padding:1rem 1.3rem;margin-bottom:2rem;font-size:13.5px;line-height:1.9;color:var(--muted);}
+  .instruction strong{color:var(--text);}
+
+  .sec-hdr{display:flex;align-items:center;gap:10px;margin:2.2rem 0 1rem;}
+  .sec-num{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;}
+  .sec-title{font-size:15px;font-weight:500;color:var(--accent);}
+  .sec-title span{font-size:12px;color:var(--muted);font-weight:300;margin-left:6px;}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.4rem 1.6rem;margin-bottom:1rem;}
+  .card-label{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);margin-bottom:14px;}
+
+  /* LYRIC LINES */
+  .lyric-block{margin-bottom:6px;}
+  .lyric-line{font-size:15px;line-height:2.8;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+  .lyric-word{color:var(--text);}
+
+  /* CHOICE BUTTONS */
+  .blank-num{font-size:9px;color:var(--accent2);font-weight:700;margin-right:2px;}
+  .choice-group{display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center;}
+  .choice-btn{
+    font-family:'Outfit','Noto Sans JP',sans-serif;
+    font-size:13px;font-weight:500;
+    border:1.5px solid var(--border);border-radius:20px;
+    padding:3px 14px;background:var(--tag);color:var(--text);
+    cursor:pointer;transition:all .15s;
+  }
+  .choice-btn:hover{background:#ddd8cc;border-color:#bbb;}
+  .choice-btn.selected{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .choice-btn.revealed-ok{background:#e6f5ec;color:var(--ok);border-color:var(--ok);pointer-events:none;}
+  .choice-btn.revealed-ng{background:#fdecea;color:var(--ng);border-color:var(--ng);pointer-events:none;}
+  .choice-btn.revealed-ans{background:#e6f5ec;color:var(--ok);border-color:var(--ok);pointer-events:none;}
+
+  /* JP lines */
+  .jp-line{font-size:12px;color:var(--muted);line-height:1.7;padding-left:2px;margin-top:-2px;margin-bottom:4px;display:none;}
+  .jp-line.show{display:block;}
+
+  .section-tag{display:inline-block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;background:var(--tag);color:var(--muted);border-radius:4px;padding:1px 7px;margin:8px 0 4px;font-weight:500;}
+
+  /* BUTTONS */
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .btn{font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;border-radius:8px;border:none;cursor:pointer;padding:8px 18px;transition:all .18s;}
+  .btn-jp{background:var(--tag);color:var(--muted);border:1px solid var(--border);}
+  .btn-jp:hover{background:#ddd8cc;}
+  .btn-ans{background:var(--accent2);color:#fff;}
+  .btn-ans:hover{background:#d4833f;}
+
+  /* VOCAB */
+  .vocab-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .vc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;}
+  .vc-word{font-size:18px;font-weight:600;color:var(--accent);margin-bottom:3px;}
+  .vc-hint{font-size:11px;color:var(--muted);margin-bottom:9px;}
+  .vc-choices{display:flex;flex-direction:column;gap:6px;}
+  .vc-opt{font-size:13px;background:var(--tag);border:1px solid var(--border);border-radius:7px;padding:7px 12px;cursor:pointer;transition:background .15s;}
+  .vc-opt:hover{background:#ddd8cc;}
+  .vc-opt.sel-ok{background:#e6f5ec;border-color:var(--ok);color:var(--ok);font-weight:500;pointer-events:none;}
+  .vc-opt.sel-ng{background:#fdecea;border-color:var(--ng);color:var(--ng);pointer-events:none;}
+  .vc-opt.reveal-ok{background:#e6f5ec;border-color:var(--ok);color:var(--ok);pointer-events:none;}
+
+  /* TRANSLATION */
+  .q-note{font-size:15px;font-style:italic;color:var(--accent);background:#f0ede6;border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0;}
+  textarea.answer-input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:14px;font-family:'Outfit','Noto Sans JP',sans-serif;color:var(--text);background:#fafaf6;margin-top:8px;outline:none;transition:border-color .2s;resize:vertical;min-height:72px;line-height:1.7;}
+  textarea.answer-input:focus{border-color:var(--accent);background:#fff;}
+  .hint-box{font-size:12.5px;margin-top:8px;padding:8px 12px;border-radius:7px;background:#f0ede6;color:var(--muted);display:none;line-height:1.7;}
+  .hint-box.show{display:block;}
+
+  /* FULL LYRICS SECTION */
+  .full-lyrics-btn-wrap{text-align:center;margin:3rem 0 1rem;}
+  .btn-full{
+    font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;
+    background:var(--accent);color:#fff;border:none;border-radius:12px;
+    padding:16px 40px;cursor:pointer;transition:all .2s;
+    display:inline-flex;align-items:center;gap:10px;
+  }
+  .btn-full:hover{background:#3a6155;transform:translateY(-2px);box-shadow:0 6px 20px rgba(45,74,62,.25);}
+  .btn-full .icon{font-size:18px;}
+
+  .full-lyrics-panel{display:none;margin-top:1rem;}
+  .full-lyrics-panel.show{display:block;}
+
+  .lyrics-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:1rem;}
+  .lyrics-card-header{background:var(--accent);color:#fff;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;}
+  .lyrics-card-header-title{font-size:13px;font-weight:500;}
+  .lyrics-card-header-tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);}
+  .lyrics-card-body{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+  .lyrics-col{padding:1.2rem 1.4rem;}
+  .lyrics-col + .lyrics-col{border-left:1px solid var(--border);}
+  .lyrics-col-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:500;}
+  .lyrics-col-text{font-size:13.5px;line-height:2.2;white-space:pre-wrap;color:var(--text);}
+  .lyrics-col-text.jp{color:var(--muted);font-size:12.5px;}
+
+  .sing-note{text-align:center;margin-top:1.5rem;padding:1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:14px;color:var(--muted);line-height:1.8;}
+  .sing-note strong{color:var(--accent2);font-size:18px;display:block;margin-bottom:6px;}
+
+  @media(max-width:580px){
+    .hdr{padding:1.8rem 1.2rem 1.4rem;}
+    .wrap{padding:1.4rem 1rem 3rem;}
+    .vocab-grid{grid-template-columns:1fr;}
+    .lyrics-card-body{grid-template-columns:1fr;}
+    .lyrics-col + .lyrics-col{border-left:none;border-top:1px solid var(--border);}
+  }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-label">中学3年生 受験お疲れさまリスニング</div>
+  <div class="hdr-title">Something Just Like This</div>
+  <div class="hdr-sub">Coldplay &amp; The Chainsmokers ／ 音楽を楽しみながら英語を学ぼう</div>
+</div>
+
+<div class="wrap">
+
+  <div class="instruction">
+    <strong>使い方：</strong>曲を聴きながら（　）の空欄に入る語をボタンから選んでクリックしよう。<br>
+    「答えを見る」でいつでも確認できます。最後に<strong>歌詞全文＋和訳</strong>を表示して、一緒に歌いましょう！🎵
+  </div>
+
+  <!-- =====================================================
+       PART 1 — リスニング選択式穴埋め
+       ===================================================== -->
+  <div class="sec-hdr">
+    <div class="sec-num">1</div>
+    <div class="sec-title">リスニング穴埋め <span>曲を聴いて正しい語を選ぼう</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Verse 1</div>
+
+    <div class="lyric-block">
+      <div class="lyric-line">
+        <span class="lyric-word">I've been reading books of</span>
+        <span class="blank-num">①</span>
+        <span class="choice-group" id="cg1">
+          <button class="choice-btn" onclick="pick(1,this,'old')">old</button>
+          <button class="choice-btn" onclick="pick(1,this,'new')">new</button>
+          <button class="choice-btn" onclick="pick(1,this,'gold')">gold</button>
+        </span>
+      </div>
+      <div class="jp-line" id="jp1">僕はたくさん昔の本を読んだんだ</div>
+    </div>
+
+    <div class="lyric-block">
+      <div class="lyric-line">
+        <span class="lyric-word">The</span>
+        <span class="blank-num">②</span>
+        <span class="choice-group" id="cg2">
+          <button class="choice-btn" onclick="pick(2,this,'legends')">legends</button>
+          <button class="choice-btn" onclick="pick(2,this,'photos')">photos</button>
+          <button class="choice-btn" onclick="pick(2,this,'letters')">letters</button>
+        </span>
+        <span class="lyric-word">and the myths</span>
+      </div>
+      <div class="jp-line" id="jp2">そこには伝説や神話が並んでいた</div>
+    </div>
+
+    <div class="lyric-block">
+      <div class="lyric-line">
+        <span class="lyric-word">Hercules and his</span>
+        <span class="blank-num">③</span>
+        <span class="choice-group" id="cg3">
+          <button class="choice-btn" onclick="pick(3,this,'gifts')">gifts</button>
+          <button class="choice-btn" onclick="pick(3,this,'wings')">wings</button>
+          <button class="choice-btn" onclick="pick(3,this,'tricks')">tricks</button>
+        </span>
+      </div>
+      <div class="jp-line" id="jp3">天賦の才に恵まれたヘラクレス</div>
+    </div>
+
+    <div class="lyric-block">
+      <div class="lyric-line">
+        <span class="lyric-word">And Batman with his</span>
+        <span class="blank-num">④</span>
+        <span class="choice-group" id="cg4">
+          <button class="choice-btn" onclick="pick(4,this,'fists')">fists</button>
+          <button class="choice-btn" onclick="pick(4,this,'cape')">cape</button>
+          <button class="choice-btn" onclick="pick(4,this,'friends')">friends</button>
+        </span>
+      </div>
+      <div class="jp-line" id="jp4">力強く拳を振るうバットマン</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-jp" data-group="v1" onclick="toggleJP(this,'v1')">日本語訳を見る</button>
+      <button class="btn btn-ans" onclick="revealGroup([1,2,3,4])">答えを見る</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Pre-chorus</div>
+
+    <div class="lyric-block">
+      <div class="lyric-line">
+        <span class="lyric-word">How much you wanna</span>
+        <span class="blank-num">⑤</span>
+        <span class="choice-group" id="cg5">
+          <button class="choice-btn" onclick="pick(5,this,'risk')">risk</button>
+          <button class="choice-btn" onclick="pick(5,this,'win')">win</button>
+          <button class="choice-btn" onclick="pick(5,this,'know')">know</button>
+        </span>
+        <span class="lyric-word">?</span>
+      </div>
+      <div class="jp-line" id="jp5">どれだけの危険を覚悟しているの？</div>
+    </div>
+
+    <div class="lyric-block">
+      <div class="lyric-line">
+        <span class="lyric-word">I'm not looking for somebody with some</span>
+        <span class="blank-num">⑥</span>
+        <span class="choice-group" id="cg6">
+          <button class="choice-btn" onclick="pick(6,this,'superhuman')">superhuman</button>
+          <button class="choice-btn" onclick="pick(6,this,'beautiful')">beautiful</button>
+          <button class="choice-btn" onclick="pick(6,this,'special')">special</button>
+        </span>
+        <span class="lyric-word">gifts</span>
+      </div>
+      <div class="jp-line" id="jp6">私は人並み外れた特別な力を持った誰かを求めてるわけじゃないの</div>
+    </div>
+
+    <div class="lyric-block">
+      <div class="lyric-line">
+        <span class="lyric-word">Some</span>
+        <span class="blank-num">⑦</span>
+        <span class="choice-group" id="cg7">
+          <button class="choice-btn" onclick="pick(7,this,'fairytale')">fairytale</button>
+          <button class="choice-btn" onclick="pick(7,this,'magic')">magic</button>
+          <button class="choice-btn" onclick="pick(7,this,'perfect')">perfect</button>
+        </span>
+        <span class="lyric-word">bliss</span>
+      </div>
+      <div class="jp-line" id="jp7">おとぎ話のような至福の日々ではなくて</div>
+    </div>
+
+    <div class="lyric-block">
+      <div class="lyric-line">
+        <span class="lyric-word">Just something I can turn to, somebody I can</span>
+        <span class="blank-num">⑧</span>
+        <span class="choice-group" id="cg8">
+          <button class="choice-btn" onclick="pick(8,this,'kiss')">kiss</button>
+          <button class="choice-btn" onclick="pick(8,this,'miss')">miss</button>
+          <button class="choice-btn" onclick="pick(8,this,'hold')">hold</button>
+        </span>
+      </div>
+      <div class="jp-line" id="jp8">そして優しくくちづけする、そんな誰かを待ってるの</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-jp" data-group="pc" onclick="toggleJP(this,'pc')">日本語訳を見る</button>
+      <button class="btn btn-ans" onclick="revealGroup([5,6,7,8])">答えを見る</button>
+    </div>
+  </div>
+
+
+  <!-- =====================================================
+       PART 2 — 単語クイズ
+       ===================================================== -->
+  <div class="sec-hdr">
+    <div class="sec-num">2</div>
+    <div class="sec-title">単語クイズ <span>歌詞の単語の意味を選ぼう</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">意味を選んでみよう</div>
+    <div class="vocab-grid">
+
+      <div class="vc">
+        <div class="vc-word">legend</div>
+        <div class="vc-hint">"The legends and the myths"</div>
+        <div class="vc-choices" id="vc1">
+          <div class="vc-opt" onclick="vq('vc1',this,false)">① 写真・画像</div>
+          <div class="vc-opt" onclick="vq('vc1',this,true)">② 伝説・言い伝え</div>
+          <div class="vc-opt" onclick="vq('vc1',this,false)">③ 手紙・メモ</div>
+        </div>
+      </div>
+
+      <div class="vc">
+        <div class="vc-word">gifts</div>
+        <div class="vc-hint">"Hercules and his gifts"</div>
+        <div class="vc-choices" id="vc2">
+          <div class="vc-opt" onclick="vq('vc2',this,false)">① プレゼント</div>
+          <div class="vc-opt" onclick="vq('vc2',this,true)">② 才能・特別な能力</div>
+          <div class="vc-opt" onclick="vq('vc2',this,false)">③ 武器・道具</div>
+        </div>
+      </div>
+
+      <div class="vc">
+        <div class="vc-word">risk</div>
+        <div class="vc-hint">"How much you wanna risk?"</div>
+        <div class="vc-choices" id="vc3">
+          <div class="vc-opt" onclick="vq('vc3',this,false)">① 勝つ・成功する</div>
+          <div class="vc-opt" onclick="vq('vc3',this,false)">② 走る・逃げる</div>
+          <div class="vc-opt" onclick="vq('vc3',this,true)">③ 危険を冒す・リスクを取る</div>
+        </div>
+      </div>
+
+      <div class="vc">
+        <div class="vc-word">bliss</div>
+        <div class="vc-hint">"Some fairytale bliss"</div>
+        <div class="vc-choices" id="vc4">
+          <div class="vc-opt" onclick="vq('vc4',this,false)">① 悲しみ・絶望</div>
+          <div class="vc-opt" onclick="vq('vc4',this,true)">② 至福・最高の幸せ</div>
+          <div class="vc-opt" onclick="vq('vc4',this,false)">③ 戦い・争い</div>
+        </div>
+      </div>
+
+      <div class="vc" style="grid-column:1/-1;">
+        <div class="vc-word">superhuman</div>
+        <div class="vc-hint">"Some superhuman gifts"</div>
+        <div class="vc-choices" id="vc5" style="flex-direction:row;flex-wrap:wrap;gap:6px;">
+          <div class="vc-opt" style="flex:1;min-width:130px;" onclick="vq('vc5',this,true)">① 超人的な・人並み外れた</div>
+          <div class="vc-opt" style="flex:1;min-width:130px;" onclick="vq('vc5',this,false)">② 優しい・思いやりのある</div>
+          <div class="vc-opt" style="flex:1;min-width:130px;" onclick="vq('vc5',this,false)">③ 有名な・人気のある</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- =====================================================
+       PART 3 — 和訳にチャレンジ
+       ===================================================== -->
+  <div class="sec-hdr">
+    <div class="sec-num">3</div>
+    <div class="sec-title">和訳にチャレンジ <span>日本語にしてみよう</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Q A</div>
+    <p style="font-size:14px;line-height:1.8;margin-bottom:8px;">次の英文を日本語にしなさい。</p>
+    <div class="q-note">"I want something just like this."</div>
+    <textarea class="answer-input" placeholder="日本語訳を書いてください"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-ans" onclick="showHint('h1')">訳を見る</button>
+    </div>
+    <div class="hint-box" id="h1">「私はただこんなものが欲しいの。」<br><span style="font-size:11px;">just like this ＝ ちょうどこんな感じ</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Q B</div>
+    <p style="font-size:14px;line-height:1.8;margin-bottom:8px;">次の英文を日本語にしなさい。</p>
+    <div class="q-note">"How much you wanna risk?"</div>
+    <textarea class="answer-input" placeholder="日本語訳を書いてください"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-ans" onclick="showHint('h2')">訳を見る</button>
+    </div>
+    <div class="hint-box" id="h2">「どれだけのリスク（危険）を覚悟している？」<br><span style="font-size:11px;">wanna ＝ want to の口語形</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Q C</div>
+    <p style="font-size:14px;line-height:1.8;margin-bottom:8px;">次の英文を日本語にしなさい。</p>
+    <div class="q-note">"Just something I can turn to."</div>
+    <textarea class="answer-input" placeholder="日本語訳を書いてください"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-ans" onclick="showHint('h3')">訳を見る</button>
+    </div>
+    <div class="hint-box" id="h3">「ただ、頼れる（相談できる）存在があればいい。」<br><span style="font-size:11px;">turn to ＝ 頼る・助けを求める</span></div>
+  </div>
+
+
+  <!-- =====================================================
+       FULL LYRICS REVEAL
+       ===================================================== -->
+  <div class="full-lyrics-btn-wrap">
+    <button class="btn-full" onclick="toggleFullLyrics()">
+      <span class="icon">🎵</span>
+      <span id="full-btn-text">歌詞全文＋和訳を表示して歌おう！</span>
+    </button>
+  </div>
+
+  <div class="full-lyrics-panel" id="full-lyrics-panel">
+
+    <div class="sing-note">
+      <strong>🎤 Let's sing together!</strong>
+      曲を流して、みんなで一緒に歌いましょう。
+    </div>
+
+    <!-- VERSE 1 -->
+    <div class="lyrics-card" style="margin-top:1.2rem;">
+      <div class="lyrics-card-header">
+        <span class="lyrics-card-header-title">Verse 1</span>
+        <span class="lyrics-card-header-tag">verse</span>
+      </div>
+      <div class="lyrics-card-body">
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">English</div>
+          <div class="lyrics-col-text">I've been reading books of old
+The legends and the myths
+Achilles and his gold
+Hercules and his gifts
+Spiderman's control
+And Batman with his fists
+And clearly I don't see myself upon that list</div>
+        </div>
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">日本語訳</div>
+          <div class="lyrics-col-text jp">僕はたくさん昔の本を読んだんだ
+そこには伝説や神話が並んでいた
+黄金を身にまとうアキレウスや
+天賦の才に恵まれたヘラクレス
+手足のごとく糸を操るスパイダーマンや
+力強く拳を振るうバットマン
+それでもはっきり分かってるんだ
+そこに僕の名前がないことを</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRE-CHORUS -->
+    <div class="lyrics-card">
+      <div class="lyrics-card-header">
+        <span class="lyrics-card-header-title">Pre-chorus</span>
+        <span class="lyrics-card-header-tag">pre-chorus</span>
+      </div>
+      <div class="lyrics-card-body">
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">English</div>
+          <div class="lyrics-col-text">But she said, where'd you wanna go?
+How much you wanna risk?
+I'm not looking for somebody
+With some superhuman gifts
+Some superhero
+Some fairytale bliss
+Just something I can turn to
+Somebody I can kiss</div>
+        </div>
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">日本語訳</div>
+          <div class="lyrics-col-text jp">けれど彼女は言った
+あなたはどこへ向かって歩んでいくつもり？
+どれだけの危険を覚悟しているの？
+私は人並み外れた特別な力を持った
+誰かを求めてるわけじゃないの
+スーパーヒーローみたいな華々しさや
+おとぎ話のような至福の日々ではなくて
+ただ、私に寄り添ってくれる
+そして優しくくちづけする
+そんな誰かを待ってるの</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHORUS -->
+    <div class="lyrics-card">
+      <div class="lyrics-card-header">
+        <span class="lyrics-card-header-title">Chorus</span>
+        <span class="lyrics-card-header-tag">chorus</span>
+      </div>
+      <div class="lyrics-card-body">
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">English</div>
+          <div class="lyrics-col-text">I want something just like this
+Doo-doo-doo, doo-doo-doo
+Doo-doo-doo, doo-doo
+Oh, I want something just like this
+Doo-doo-doo, doo-doo-doo
+Doo-doo-doo, doo-doo</div>
+        </div>
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">日本語訳</div>
+          <div class="lyrics-col-text jp">私はただそんな存在を求めてるの
+ドゥードゥードゥー…
+ああ、私はただそんな存在を求めているの</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VERSE 2 -->
+    <div class="lyrics-card">
+      <div class="lyrics-card-header">
+        <span class="lyrics-card-header-title">Verse 2</span>
+        <span class="lyrics-card-header-tag">verse</span>
+      </div>
+      <div class="lyrics-card-body">
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">English</div>
+          <div class="lyrics-col-text">I've been reading books of old
+The legends and the myths
+The testaments they told
+The moon and its eclipse
+And Superman unrolls
+A suit before he lifts
+But I'm not the kind of person that it fits</div>
+        </div>
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">日本語訳</div>
+          <div class="lyrics-col-text jp">僕はたくさん昔の本を読んだんだ
+伝説や神話が並んでいた
+偉人の残した聖書や
+神秘的な月の満ち引き
+スーパーマンが活躍することなく
+彼のスーツを脱いだとして
+それでも僕はその代わりが務まる人物じゃないんだ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRE-CHORUS 2 -->
+    <div class="lyrics-card">
+      <div class="lyrics-card-header">
+        <span class="lyrics-card-header-title">Pre-chorus 2</span>
+        <span class="lyrics-card-header-tag">pre-chorus</span>
+      </div>
+      <div class="lyrics-card-body">
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">English</div>
+          <div class="lyrics-col-text">She said, where'd you wanna go?
+How much you wanna risk?
+I'm not looking for somebody
+With some superhuman gifts
+Some superhero
+Some fairytale bliss
+Just something I can turn to
+Somebody I can miss</div>
+        </div>
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">日本語訳</div>
+          <div class="lyrics-col-text jp">けれど彼女は言った
+あなたはどこへ向かって歩んでいくつもり？
+どれだけの危険を覚悟しているの？
+私は人並み外れた特別な力を持った
+誰かを求めてるわけじゃないの
+スーパーヒーローみたいな華々しさや
+おとぎ話のような至福の日々ではなくて
+ただ、私に寄り添ってくれる
+そして恋しく思える
+そんな誰かを待ってるの</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTRO -->
+    <div class="lyrics-card">
+      <div class="lyrics-card-header">
+        <span class="lyrics-card-header-title">Chorus &amp; Outro</span>
+        <span class="lyrics-card-header-tag">outro</span>
+      </div>
+      <div class="lyrics-card-body">
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">English</div>
+          <div class="lyrics-col-text">I want something just like this
+Oh, I want something just like this
+Oh, I want something just like this
+Oh, I want something just like this</div>
+        </div>
+        <div class="lyrics-col">
+          <div class="lyrics-col-label">日本語訳</div>
+          <div class="lyrics-col-text jp">私はただそんな存在を求めているの
+ああ、私はただそんな存在を求めているの
+ああ、私はただそんな存在を求めているの
+ああ、私はただそんな存在を求めているの</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sing-note" style="margin-top:1rem;">
+      受験、本当にお疲れさまでした！🌸<br>
+      <span style="font-size:13px;">今日は思いっきり楽しんでね。</span>
+    </div>
+
+  </div><!-- /full-lyrics-panel -->
+
+</div><!-- /wrap -->
+
+<script>
+  /* ---- JP TOGGLE ---- */
+  const jpGroups = {
+    v1: ['jp1','jp2','jp3','jp4'],
+    pc: ['jp5','jp6','jp7','jp8']
+  };
+  const jpState = {v1:false, pc:false};
+  function toggleJP(btn, group) {
+    jpState[group] = !jpState[group];
+    jpGroups[group].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('show', jpState[group]);
+    });
+    btn.textContent = jpState[group] ? '日本語訳を隠す' : '日本語訳を見る';
+  }
+
+  /* ---- CHOICE PICK ---- */
+  function pick(qn, btn, val) {
+    const cg = document.getElementById('cg'+qn);
+    Array.from(cg.children).forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  /* ---- REVEAL GROUP ANSWERS ---- */
+  const correctAns = {
+    1:'old', 2:'legends', 3:'gifts', 4:'fists',
+    5:'risk', 6:'superhuman', 7:'fairytale', 8:'kiss'
+  };
+  function revealGroup(nums) {
+    nums.forEach(qn => {
+      const cg = document.getElementById('cg'+qn);
+      const ans = correctAns[qn];
+      Array.from(cg.children).forEach(b => {
+        const v = b.textContent.trim();
+        if (v === ans) {
+          b.className = 'choice-btn revealed-ans';
+        } else if (b.classList.contains('selected') && v !== ans) {
+          b.className = 'choice-btn revealed-ng';
+        } else {
+          b.className = 'choice-btn';
+          b.style.opacity = '0.4';
+        }
+        b.onclick = null;
+      });
+    });
+  }
+
+  /* ---- VOCAB QUIZ ---- */
+  function vq(containerId, el, isOk) {
+    const c = document.getElementById(containerId);
+    if (c.querySelector('.sel-ok,.sel-ng')) return;
+    el.classList.add(isOk ? 'sel-ok' : 'sel-ng');
+    if (!isOk) {
+      Array.from(c.children).forEach(ch => {
+        if (ch.onclick && ch.onclick.toString().includes(',true)')) ch.classList.add('reveal-ok');
+      });
+    }
+  }
+
+  /* ---- HINT BOXES ---- */
+  function showHint(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('show');
+  }
+
+  /* ---- FULL LYRICS TOGGLE ---- */
+  function toggleFullLyrics() {
+    const panel = document.getElementById('full-lyrics-panel');
+    const btnText = document.getElementById('full-btn-text');
+    const showing = panel.classList.toggle('show');
+    btnText.textContent = showing ? '歌詞を隠す' : '歌詞全文＋和訳を表示して歌おう！';
+    if (showing) {
+      panel.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }
+</script>
+</body>
+</html>
